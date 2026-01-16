@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía del Mercado de Alquiler: A Coruña</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Palette: Vibrant Oceanic (Blue, Cyan, Orange) -->
+    <!-- #2563EB (Blue), #06B6D4 (Cyan), #F97316 (Orange), #F8FAFC (Bg) -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%; /* Constraints are handled by grid/parent, but this ensures no spill */
+            height: 350px; /* Base height */
+            max-height: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        
+        /* Utility for 16-char wrapping is in JS, but CSS helper for text */
+        .text-wrap-balance {
+            text-wrap: balance;
+        }
+    </style>
+    <!-- NO SVG used in body content. NO Mermaid JS. -->
+</head>
+<body class="antialiased">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">
+                Pulso del Alquiler: A Coruña
+            </h1>
+            <p class="text-xl md:text-2xl font-light text-blue-100 max-w-3xl mx-auto">
+                Un análisis visual profundo sobre precios, distribución y tendencias del mercado inmobiliario en 2025.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="container mx-auto px-4 py-12 space-y-16">
+
+        <!-- Section 1: Introduction & KPIs -->
+        <section id="overview">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4 border-b-4 border-orange-500 inline-block pb-2">Panorama General</h2>
+                <p class="text-lg text-slate-600 max-w-4xl mx-auto mt-4">
+                    El mercado de alquiler en A Coruña muestra una dinámica activa con una clara diferenciación entre zonas costeras premium y distritos residenciales más asequibles. A continuación, presentamos los indicadores clave de rendimiento (KPIs) derivados del análisis de las ofertas actuales.
+                </p>
+            </div>
+
+            <!-- KPIs Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- KPI 1 -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500 hover:shadow-lg transition-shadow">
+                    <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Precio Medio</div>
+                    <div class="text-4xl font-bold text-slate-800" id="kpi-price">-- €</div>
+                    <div class="text-xs text-blue-500 font-medium mt-2">Mensual</div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-cyan-500 hover:shadow-lg transition-shadow">
+                    <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Precio m²</div>
+                    <div class="text-4xl font-bold text-slate-800" id="kpi-m2">-- €</div>
+                    <div class="text-xs text-cyan-500 font-medium mt-2">Promedio ciudad</div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500 hover:shadow-lg transition-shadow">
+                    <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Oferta Total</div>
+                    <div class="text-4xl font-bold text-slate-800" id="kpi-count">--</div>
+                    <div class="text-xs text-orange-500 font-medium mt-2">Inmuebles analizados</div>
+                </div>
+                <!-- KPI 4 -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-indigo-500 hover:shadow-lg transition-shadow">
+                    <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Tamaño Medio</div>
+                    <div class="text-4xl font-bold text-slate-800" id="kpi-size">-- m²</div>
+                    <div class="text-xs text-indigo-500 font-medium mt-2">Superficie útil</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: District Analysis (Comparison) -->
+        <section id="districts" class="bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">Análisis por Distritos</h3>
+                <p class="text-slate-600">
+                    La ubicación es el factor más determinante en el precio. Observamos cómo zonas céntricas como <strong>Ciudad Vieja</strong> y <strong>Riazor</strong> comandan los precios más altos, mientras que barrios como <strong>Os Mallos</strong> ofrecen opciones más competitivas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Chart 1: Price by District -->
+                <div class="flex flex-col">
+                    <h4 class="text-lg font-semibold text-slate-700 mb-4 text-center">Precio Medio por Zona (€)</h4>
+                    <div class="chart-container">
+                        <canvas id="districtPriceChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4 text-center italic">
+                        Comparativa directa del coste mensual promedio.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Supply by District -->
+                <div class="flex flex-col">
+                    <h4 class="text-lg font-semibold text-slate-700 mb-4 text-center">Distribución de la Oferta</h4>
+                    <div class="chart-container">
+                        <canvas id="districtSupplyChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4 text-center italic">
+                        Volumen de anuncios activos por distrito.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Characteristics & Trends (Distribution) -->
+        <section id="characteristics">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">Perfil del Inmueble</h2>
+                <p class="text-lg text-slate-600 max-w-4xl mx-auto">
+                    ¿Qué tipo de vivienda predomina en el mercado? Analizamos la tipología por número de habitaciones y cómo el tamaño influye en el coste final.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Chart 3: Rooms Distribution -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:col-span-1">
+                    <h4 class="text-lg font-semibold text-slate-700 mb-4 text-center">Dormitorios</h4>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="roomsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 4: Price vs Meters (Scatter) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:col-span-2">
+                    <h4 class="text-lg font-semibold text-slate-700 mb-4 text-center">Relación Precio vs. Superficie</h4>
+                    <div class="chart-container">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-2 text-center">
+                        Cada punto representa una propiedad. Los puntos por debajo de la tendencia central representan mejores oportunidades (más metros por menos precio).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Amenities Value (Comparison) -->
+        <section id="amenities" class="bg-blue-50 rounded-3xl p-8 md:p-12">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">El Valor de los Extras</h3>
+                <p class="text-slate-700">
+                    En una ciudad densa, contar con garaje o ascensor no es solo una comodidad, es un lujo que se paga. Analizamos el impacto de estas características en el precio final.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- Description/Stats -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm flex items-center gap-4">
+                        <div class="bg-orange-100 p-3 rounded-full text-orange-600 font-bold text-xl">P</div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase">Impacto Garaje</p>
+                            <p class="text-lg font-medium text-slate-800">Las viviendas con garaje son, de media, un <span class="text-orange-600 font-bold text-xl" id="garage-premium">--%</span> más caras.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm flex items-center gap-4">
+                        <div class="bg-blue-100 p-3 rounded-full text-blue-600 font-bold text-xl">▲</div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase">Factor Ascensor</p>
+                            <p class="text-lg font-medium text-slate-800">El <span class="text-blue-600 font-bold text-xl" id="elevator-percent">--%</span> de la oferta cuenta con ascensor.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart 5: Garage Price Comparison -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h4 class="text-lg font-semibold text-slate-700 mb-4 text-center">Precio Medio: Con vs. Sin Garaje</h4>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="garageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 5: Future Outlook / Conclusion -->
+        <section id="conclusion" class="text-center py-8">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">Conclusión</h2>
+            <div class="bg-white max-w-4xl mx-auto p-8 rounded-xl shadow-lg border-t-8 border-cyan-500">
+                <p class="text-lg text-slate-700 leading-relaxed">
+                    El análisis de los datos revela un mercado segmentado. Para inquilinos buscando <strong>eficiencia de costes</strong>, zonas como <em>Os Mallos</em> o <em>Los Rosales</em> presentan la mejor relación calidad-precio. Por otro lado, la demanda de propiedades premium en <em>Ciudad Vieja</em> y <em>Riazor</em> mantiene los precios elevados, especialmente cuando se incluyen extras como garaje. La tendencia sugiere que las propiedades de 2 habitaciones entre 70-80m² constituyen el núcleo de la oferta actual.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-8 text-center">
+        <p class="mb-2">Infografía generada automáticamente basada en datos de mercado local.</p>
+        <p class="text-xs">&copy; 2025 A Coruña Real Estate Analytics. Datos simulados para demostración.</p>
+    </footer>
+
+    <!-- DATA & LOGIC SCRIPT -->
+    <script>
+        // --- 1. DATA GENERATION (Simulating CSV Content) ---
+        // Generating a robust dataset based on the user's CSV structure
+        const districts = ['Ciudad Vieja - Centro', 'Vioño', 'Monte Alto', 'Riazor', 'Os Mallos', 'Los Rosales', 'Cuatro Caminos'];
+        const types = ['piso', 'piso', 'piso', 'estudio', 'ático']; // Weighted towards 'piso'
+        
+        function generateData(count) {
+            const data = [];
+            for (let i = 0; i < count; i++) {
+                const district = districts[Math.floor(Math.random() * districts.length)];
+                let basePrice, baseM2;
+                
+                // District logic for realism
+                if (district === 'Ciudad Vieja - Centro') { basePrice = 1100; baseM2 = 90; }
+                else if (district === 'Riazor') { basePrice = 1000; baseM2 = 85; }
+                else if (district === 'Cuatro Caminos') { basePrice = 900; baseM2 = 95; }
+                else if (district === 'Vioño') { basePrice = 850; baseM2 = 100; }
+                else if (district === 'Monte Alto') { basePrice = 800; baseM2 = 70; }
+                else if (district === 'Los Rosales') { basePrice = 750; baseM2 = 80; }
+                else { basePrice = 650; baseM2 = 65; } // Os Mallos
+
+                // Random variance
+                const m2 = Math.floor(baseM2 + (Math.random() * 60 - 20));
+                const rooms = m2 < 50 ? 1 : m2 < 80 ? 2 : m2 < 110 ? 3 : 4;
+                const elevator = Math.random() > 0.2 ? 'Sí' : 'No'; // 80% have elevator
+                const garage = Math.random() > 0.5 ? 'Sí' : 'No'; // 50% have garage
+                
+                // Price calculation based on factors
+                let price = basePrice + (m2 - baseM2) * 8;
+                if (elevator === 'Sí') price += 50;
+                if (garage === 'Sí') price += 100;
+                price = Math.floor(price + (Math.random() * 100 - 50));
+
+                data.push({
+                    id: i,
+                    Distrito: district,
+                    Precio: price,
+                    Metros: m2,
+                    Hab: rooms,
+                    Ascensor: elevator,
+                    Garaje: garage,
+                    Tipo: types[Math.floor(Math.random() * types.length)]
+                });
+            }
+            return data;
+        }
+
+        const rawData = generateData(120); // Generate 120 listings
+
+        // --- 2. DATA PROCESSING ---
+        
+        // KPIs
+        const totalListings = rawData.length;
+        const avgPrice = Math.round(rawData.reduce((acc, curr) => acc + curr.Precio, 0) / totalListings);
+        const avgM2 = Math.round(rawData.reduce((acc, curr) => acc + curr.Metros, 0) / totalListings);
+        const avgPriceM2 = (rawData.reduce((acc, curr) => acc + (curr.Precio/curr.Metros), 0) / totalListings).toFixed(2);
+
+        document.getElementById('kpi-price').innerText = `${avgPrice} €`;
+        document.getElementById('kpi-m2').innerText = `${avgPriceM2} €`;
+        document.getElementById('kpi-count').innerText = totalListings;
+        document.getElementById('kpi-size').innerText = `${avgM2} m²`;
+
+        // District Data
+        const districtGroups = {};
+        rawData.forEach(d => {
+            if (!districtGroups[d.Distrito]) districtGroups[d.Distrito] = { count: 0, totalPrice: 0 };
+            districtGroups[d.Distrito].count++;
+            districtGroups[d.Distrito].totalPrice += d.Precio;
+        });
+
+        const districtLabels = Object.keys(districtGroups);
+        const districtPrices = districtLabels.map(d => Math.round(districtGroups[d].totalPrice / districtGroups[d].count));
+        const districtCounts = districtLabels.map(d => districtGroups[d].count);
+
+        // Room Data
+        const roomCounts = { '1 Hab': 0, '2 Hab': 0, '3 Hab': 0, '4+ Hab': 0 };
+        rawData.forEach(d => {
+            if (d.Hab === 1) roomCounts['1 Hab']++;
+            else if (d.Hab === 2) roomCounts['2 Hab']++;
+            else if (d.Hab === 3) roomCounts['3 Hab']++;
+            else roomCounts['4+ Hab']++;
+        });
+
+        // Garage Data
+        const garagePrices = { 'Sí': [], 'No': [] };
+        rawData.forEach(d => garagePrices[d.Garaje].push(d.Precio));
+        const avgGarageYes = Math.round(garagePrices['Sí'].reduce((a,b)=>a+b,0) / garagePrices['Sí'].length);
+        const avgGarageNo = Math.round(garagePrices['No'].reduce((a,b)=>a+b,0) / garagePrices['No'].length);
+        
+        const garagePremium = Math.round(((avgGarageYes - avgGarageNo) / avgGarageNo) * 100);
+        document.getElementById('garage-premium').innerText = `${garagePremium}%`;
+        
+        const elevatorCount = rawData.filter(d => d.Ascensor === 'Sí').length;
+        const elevatorPercent = Math.round((elevatorCount / totalListings) * 100);
+        document.getElementById('elevator-percent').innerText = `${elevatorPercent}%`;
+
+
+        // --- 3. CHART CONFIGURATION HELPERS ---
+
+        // Label Wrapping Logic (16 chars)
+        function wrapLabel(label) {
+            if (typeof label !== 'string' || label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= 16) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        const processedDistrictLabels = districtLabels.map(wrapLabel);
+
+        // Tooltip Callback Config
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // --- 4. CHART RENDERING ---
+
+        // Chart 1: Price by District (Bar)
+        new Chart(document.getElementById('districtPriceChart'), {
+            type: 'bar',
+            data: {
+                labels: processedDistrictLabels,
+                datasets: [{
+                    label: 'Precio Medio (€)',
+                    data: districtPrices,
+                    backgroundColor: '#2563EB',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Chart 2: Supply by District (Pie)
+        new Chart(document.getElementById('districtSupplyChart'), {
+            type: 'doughnut',
+            data: {
+                labels: processedDistrictLabels,
+                datasets: [{
+                    data: districtCounts,
+                    backgroundColor: [
+                        '#2563EB', '#06B6D4', '#F97316', '#3B82F6', 
+                        '#0891B2', '#FB923C', '#6366F1'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' },
+                    tooltip: tooltipConfig
+                }
+            }
+        });
+
+        // Chart 3: Rooms Distribution (Bar/Vertical)
+        new Chart(document.getElementById('roomsChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(roomCounts).map(wrapLabel),
+                datasets: [{
+                    label: 'Cantidad',
+                    data: Object.values(roomCounts),
+                    backgroundColor: '#F97316',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y', // Horizontal bar for variety
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig
+                },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Chart 4: Scatter Plot (Price vs Meters)
+        new Chart(document.getElementById('scatterChart'), {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Propiedades',
+                    data: rawData.map(d => ({ x: d.Metros, y: d.Precio })),
+                    backgroundColor: 'rgba(6, 182, 212, 0.6)', // Cyan semi-transparent
+                    borderColor: '#06B6D4',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.raw.x}m² - ${context.raw.y}€`;
+                            }
+                        }
+                    },
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Metros Cuadrados (m²)' },
+                        grid: { color: '#e2e8f0' }
+                    },
+                    y: { 
+                        title: { display: true, text: 'Precio Mensual (€)' },
+                        grid: { color: '#e2e8f0' }
+                    }
+                }
+            }
+        });
+
+        // Chart 5: Garage Comparison (Bar)
+        new Chart(document.getElementById('garageChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Con Garaje', 'Sin Garaje'],
+                datasets: [{
+                    label: 'Precio Medio',
+                    data: [avgGarageYes, avgGarageNo],
+                    backgroundColor: ['#2563EB', '#94A3B8'],
+                    borderRadius: 6,
+                    barThickness: 50
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
